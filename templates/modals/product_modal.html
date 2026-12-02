@@ -1,0 +1,135 @@
+<div id="productModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modalTitle">Nuovo Prodotto</h3>
+            <button onclick="closeProductModalSafe()" class="close-btn">&times;</button>
+        </div>
+        <form action="{{ url_for('products.salva_prodotto') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="product_id" id="productId">
+            
+            <div class="form-group">
+                <label>Foto Prodotto</label>
+                
+                <!-- Anteprima e Pulsanti Scelta -->
+                <div id="imagePickerBox" class="preview-box">
+                    <img id="imagePreview" src="https://placeholder.com" class="preview-img">
+                    
+                    <div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
+                        <input type="file" name="immagine" id="productImage" accept="image/*" onchange="previewImage(event)" style="display: none;">
+                        
+                        <button type="button" onclick="startCamera()" class="btn btn-accent" style="width: 100%; justify-content: center; padding: 0.5rem;">
+                            <i class="fa-solid fa-camera"></i> Scatta Foto (Webcam / Fotocamera)
+                        </button>
+                        
+                        <button type="button" onclick="document.getElementById('productImage').click()" class="btn" style="background: var(--bg-input); color: white; width: 100%; justify-content: center; padding: 0.5rem;">
+                            <i class="fa-regular fa-image"></i> Scegli da File / Galleria
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Riquadro Webcam Live (nascosto finché non si clicca Scatta Foto) -->
+                <div id="cameraLiveBox" style="display: none; text-align: center; background: var(--bg-dark); padding: 12px; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <video id="cameraStream" autoplay playsinline style="width: 100%; max-height: 240px; border-radius: 8px; background: black; object-fit: cover;"></video>
+                    <canvas id="cameraCanvas" style="display: none;"></canvas>
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button type="button" onclick="stopCamera()" class="btn" style="background: var(--bg-input); color: white; flex: 1; justify-content: center;">
+                            Annulla
+                        </button>
+                        <button type="button" onclick="capturePhoto()" class="btn btn-success" style="flex: 1; justify-content: center;">
+                            <i class="fa-solid fa-circle-dot"></i> Scatta Ora
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nome Prodotto *</label>
+                <input type="text" name="nome" id="productName" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Descrizione *</label>
+                <textarea name="descrizione" id="productDesc" rows="3" required class="form-control"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Prezzo (€) *</label>
+                    <input type="number" name="prezzo" id="productPrice" step="0.01" min="0" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Quantità *</label>
+                    <input type="number" name="quantita" id="productQty" min="0" required class="form-control">
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 1rem;">
+                <button type="button" onclick="closeProductModalSafe()" class="btn" style="background: var(--bg-input); color: white;">Annulla</button>
+                <button type="submit" class="btn btn-accent">Salva Prodotto</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let activeMediaStream = null;
+
+    async function startCamera() {
+        const pickerBox = document.getElementById('imagePickerBox');
+        const cameraBox = document.getElementById('cameraLiveBox');
+        const video = document.getElementById('cameraStream');
+
+        try {
+            // Richiede la fotocamera posteriore su mobile o la webcam su Mac/PC
+            activeMediaStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false
+            });
+            video.srcObject = activeMediaStream;
+            pickerBox.style.display = 'none';
+            cameraBox.style.display = 'block';
+        } catch (err) {
+            alert("Impossibile accedere alla fotocamera. Verifica di aver dato i permessi al browser oppure usa 'Scegli da File'.");
+            console.error(err);
+        }
+    }
+
+    function stopCamera() {
+        if (activeMediaStream) {
+            activeMediaStream.getTracks().forEach(track => track.stop());
+            activeMediaStream = null;
+        }
+        document.getElementById('cameraLiveBox').style.display = 'none';
+        document.getElementById('imagePickerBox').style.display = 'flex';
+    }
+
+    function capturePhoto() {
+        const video = document.getElementById('cameraStream');
+        const canvas = document.getElementById('cameraCanvas');
+        const preview = document.getElementById('imagePreview');
+        const fileInput = document.getElementById('productImage');
+
+        // Imposta le dimensioni del canvas uguali al flusso video
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+
+        // Converte lo scatto in un vero file JPEG e lo inserisce nell'input del form
+        canvas.toBlob(function(blob) {
+            const file = new File([blob], "scatto_fotocamera.jpg", { type: "image/jpeg" });
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+
+            // Aggiorna l'anteprima e chiude la webcam
+            preview.src = URL.createObjectURL(blob);
+            stopCamera();
+        }, 'image/jpeg', 0.9);
+    }
+
+    function closeProductModalSafe() {
+        stopCamera();
+        closeProductModal();
+    }
+</script>

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="hero-badge">Catalogo Ufficiale Online</span>
+        <h1>Il meglio per la tua casa, a portata di clic.</h1>
+        <p>Scopri tutti gli articoli per la cucina, la tavola e l'arredo disponibili nel nostro punto vendita di Rocca di Neto.</p>
+    </div>
+    {% if logged_in %}
+    <button onclick="openProductModal()" class="btn btn-success">
+        <i class="fa-solid fa-plus"></i> Nuovo Prodotto
+    </button>
+    {% endif %}
+</section>
+
+<div class="catalog-header">
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <h2>Articoli Disponibili</h2>
+        <span id="productCount" class="count-badge">{{ prodotti|length }} Prodotti</span>
+    </div>
+
+    <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInput" onkeyup="filterProducts()" placeholder="Cerca prodotto..." class="search-input">
+    </div>
+</div>
+
+{% if prodotti %}
+<div id="productGrid" class="product-grid">
+    {% for p in prodotti %}
+    {% set img_path = url_for('static', filename='uploads/' + p['immagine']) if p['immagine'] else 'https://placeholder.com' %}
+    <div class="product-card" data-name="{{ p['nome']|lower }}" data-desc="{{ p['descrizione']|lower }}">
+        <img src="{{ img_path }}" alt="{{ p['nome'] }}" class="product-img">
+        <div class="product-body">
+            <div>
+                <div class="product-top">
+                    <h3 class="product-title">{{ p['nome'] }}</h3>
+                    <span class="product-price">€{{ "%.2f"|format(p['prezzo']) }}</span>
+                </div>
+                <p class="product-desc">{{ p['descrizione'] }}</p>
+            </div>
+            <div>
+                {% if p['quantita'] > 0 %}
+                    <span class="qty-badge qty-ok">Disponibili: {{ p['quantita'] }}</span>
+                {% else %}
+                    <span class="qty-badge qty-out">Esaurito</span>
+                {% endif %}
+
+                {% if logged_in %}
+                <div class="admin-actions">
+                    <button onclick="openProductModal('{{ p['id'] }}', '{{ p['nome']|escape }}', '{{ p['descrizione']|escape }}', '{{ p['prezzo'] }}', '{{ p['quantita'] }}', '{{ img_path }}')" class="btn btn-edit">
+                        <i class="fa-solid fa-pen"></i> Modifica
+                    </button>
+                    <form action="{{ url_for('products.elimina_prodotto', id=p['id']) }}" method="POST" onsubmit="return confirm('Eliminare definitivamente questo prodotto?');" style="flex:1;">
+                        <button type="submit" class="btn btn-delete">
+                            <i class="fa-solid fa-trash"></i> Elimina
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="noResultsMessage" class="empty-state" style="display: none;">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <h3>Nessun articolo trovato</h3>
+    <p style="color: var(--text-muted); margin-top: 6px;">Prova a cercare con un'altra parola chiave.</p>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fa-solid fa-box-open"></i>
+    <h3>Nessun prodotto presente</h3>
+    <p style="color: var(--text-muted); margin-top: 6px;">Accedi come commerciante per inserire il primo articolo.</p>
+</div>
+{% endif %}
+{% endblock %}

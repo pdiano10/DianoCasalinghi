@@ -1,0 +1,21 @@
+<div id="loginModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-store" style="color: var(--accent);"></i> Area Commerciante</h3>
+            <button onclick="closeLoginModal()" class="close-btn">&times;</button>
+        </div>
+        <form action="{{ url_for('auth.login') }}" method="POST">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" required class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required class="form-control">
+            </div>
+            <button type="submit" class="btn btn-accent" style="width: 100%; justify-content: center; margin-top: 0.5rem;">
+                Entra nel Pannello
+            </button>
+        </form>
+    </div>
+</div>

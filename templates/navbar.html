@@ -1,0 +1,23 @@
+<nav class="navbar">
+    <div class="brand">
+        <i class="fa-solid fa-house-chimney"></i>
+        <span>DianoCasalinghi</span>
+    </div>
+
+    <div class="nav-actions">
+        <button onclick="document.getElementById('whatsappModal').classList.add('active')" class="btn btn-whatsapp">
+            <i class="fa-brands fa-whatsapp" style="font-size: 1.15rem;"></i>
+            <span>WhatsApp</span>
+        </button>
+
+        {% if logged_in %}
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-danger">
+                <i class="fa-solid fa-right-from-bracket"></i> Esci
+            </a>
+        {% else %}
+            <button onclick="openLoginModal()" class="btn btn-accent">
+                <i class="fa-solid fa-user-lock"></i> Accedi
+            </button>
+        {% endif %}
+    </div>
+</nav>

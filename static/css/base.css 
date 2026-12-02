@@ -1,0 +1,101 @@
+:root {
+    --bg-dark: #0b0f19;
+    --bg-card: #151c2c;
+    --bg-input: #1e293b;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #263147;
+    --danger: #ef4444;
+    --success: #10b981;
+    --whatsapp: #25d366;
+    --whatsapp-hover: #1ebe5d;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html, body {
+    overflow-x: hidden;
+    width: 100%;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* BOTTONI */
+.btn {
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    font-size: 0.95rem;
+}
+
+.btn-accent {
+    background-color: var(--accent);
+    color: #0f172a;
+}
+.btn-accent:hover { background-color: var(--accent-hover); transform: translateY(-1px); }
+
+.btn-whatsapp {
+    background-color: var(--whatsapp);
+    color: #052e16;
+}
+.btn-whatsapp:hover { background-color: var(--whatsapp-hover); transform: translateY(-1px); }
+
+.btn-instagram {
+    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    color: white;
+}
+.btn-instagram:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.btn-facebook {
+    background-color: #1877f2;
+    color: white;
+}
+.btn-facebook:hover { background-color: #166fe5; transform: translateY(-1px); }
+
+.btn-danger {
+    background-color: var(--danger);
+    color: white;
+}
+.btn-danger:hover { opacity: 0.9; }
+
+.btn-success {
+    background-color: var(--success);
+    color: white;
+}
+.btn-success:hover { opacity: 0.9; }
+
+.btn-edit {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    flex: 1;
+    justify-content: center;
+}
+.btn-edit:hover { background-color: #3b82f6; color: white; }
+
+.btn-delete {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    width: 100%;
+    justify-content: center;
+}
+.btn-delete:hover { background-color: #ef4444; color: white; }

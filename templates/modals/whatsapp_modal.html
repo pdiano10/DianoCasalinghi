@@ -1,0 +1,41 @@
+<div id="whatsappModal" class="modal">
+    <div class="modal-box" style="text-align: center;">
+        <div class="modal-header">
+            <h3><i class="fa-brands fa-whatsapp" style="color: var(--whatsapp);"></i> Contattaci su WhatsApp</h3>
+            <button onclick="document.getElementById('whatsappModal').classList.remove('active')" class="close-btn">&times;</button>
+        </div>
+        
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+            Inquadra il QR Code con la fotocamera del tuo smartphone oppure clicca sul pulsante qui sotto per avviare la chat.
+        </p>
+
+        <!-- Contenitore QR Code generato direttamente nel browser -->
+        <div style="background: white; padding: 14px; border-radius: 14px; display: inline-block; margin-bottom: 1.5rem;">
+            <div id="whatsappQrCode"></div>
+        </div>
+
+        <div>
+            <a href="whatsapp://send?phone=393318791438&text=Ciao%20DianoCasalinghi%2C%20vorrei%20informazioni%20su%20un%20articolo." class="btn btn-whatsapp" style="width: 100%; justify-content: center; padding: 0.8rem;">
+                <i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i> Avvia Chat WhatsApp
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Script per generare il QR Code istantaneamente senza blocchi di rete -->
+<script src="https://cloudflare.com"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const qrContainer = document.getElementById("whatsappQrCode");
+        if (qrContainer && qrContainer.innerHTML === "") {
+            new QRCode(qrContainer, {
+                text: "https://wa.me.",
+                width: 170,
+                height: 170,
+                colorDark : "#0b0f19",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        }
+    });
+</script>
