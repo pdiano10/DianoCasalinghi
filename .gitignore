@@ -2,4 +2,3 @@ __pycache__/
 *.pyc
 catalogo.db
 .DS_Store
-config.py
