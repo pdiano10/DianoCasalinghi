@@ -68,5 +68,12 @@ def init_db():
             dati {tipo_dati} NOT NULL
         )
     ''')
+    # Accessi falliti recenti, per limitare i tentativi
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS tentativi_accesso (
+            ip TEXT NOT NULL,
+            momento DOUBLE PRECISION NOT NULL
+        )
+    ''')
     conn.commit()
     conn.close()
