@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session
+from io import BytesIO
+from flask import Blueprint, render_template, request, redirect, url_for, session, send_file, send_from_directory
 from database import get_db_connection
 from utils import salva_immagine, rimuovi_immagine
-from config import WHATSAPP_NUMBER
+from config import UPLOAD_FOLDER, WHATSAPP_NUMBER
 
 products_bp = Blueprint('products', __name__)
 
@@ -17,6 +18,16 @@ def index():
         whatsapp_number=WHATSAPP_NUMBER
     )
 
+@products_bp.route('/immagini/<nome>')
+def immagine(nome):
+    conn = get_db_connection()
+    riga = conn.execute('SELECT dati FROM immagini WHERE nome = ?', (nome,)).fetchone()
+    conn.close()
+    if riga:
+        return send_file(BytesIO(riga['dati']), download_name=nome, max_age=86400)
+    # Foto caricate prima che le immagini passassero nel database
+    return send_from_directory(UPLOAD_FOLDER, nome)
+
 @products_bp.route('/salva_prodotto', methods=['POST'])
 def salva_prodotto():
     if not session.get('logged_in'):
@@ -27,15 +38,15 @@ def salva_prodotto():
     descrizione = request.form.get('descrizione')
     prezzo = float(request.form.get('prezzo'))
     quantita = int(request.form.get('quantita'))
-    nome_file = salva_immagine(request.files.get('immagine'))
 
     conn = get_db_connection()
+    nome_file = salva_immagine(conn, request.files.get('immagine'))
 
     if prod_id:  # Modifica
         if nome_file:
             vecchio = conn.execute('SELECT immagine FROM prodotti WHERE id = ?', (prod_id,)).fetchone()
             if vecchio:
-                rimuovi_immagine(vecchio['immagine'])
+                rimuovi_immagine(conn, vecchio['immagine'])
             conn.execute('UPDATE prodotti SET nome=?, descrizione=?, prezzo=?, quantita=?, immagine=? WHERE id=?',
                          (nome, descrizione, prezzo, quantita, nome_file, prod_id))
         else:
@@ -57,7 +68,7 @@ def elimina_prodotto(id):
     conn = get_db_connection()
     prodotto = conn.execute('SELECT immagine FROM prodotti WHERE id = ?', (id,)).fetchone()
     if prodotto:
-        rimuovi_immagine(prodotto['immagine'])
+        rimuovi_immagine(conn, prodotto['immagine'])
 
     conn.execute('DELETE FROM prodotti WHERE id = ?', (id,))
     conn.commit()

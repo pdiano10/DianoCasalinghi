@@ -29,7 +29,7 @@
 {% if prodotti %}
 <div id="productGrid" class="product-grid">
     {% for p in prodotti %}
-    {% set img_path = url_for('static', filename='uploads/' + p['immagine']) if p['immagine'] else 'https://placeholder.com' %}
+    {% set img_path = url_for('products.immagine', nome=p['immagine']) if p['immagine'] else 'https://placeholder.com' %}
     <div class="product-card" data-name="{{ p['nome']|lower }}" data-desc="{{ p['descrizione']|lower }}">
         <img src="{{ img_path }}" alt="{{ p['nome'] }}" class="product-img">
         <div class="product-body">
