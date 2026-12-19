@@ -47,9 +47,21 @@
                     <span class="qty-badge qty-out">Esaurito</span>
                 {% endif %}
 
+                <a href="{{ url_for('products.visualizza_prodotto', id=p['id']) }}" class="btn btn-accent">
+                    <i class="fa-solid fa-eye"></i> Visualizza
+                </a>
+
                 {% if logged_in %}
                 <div class="admin-actions">
-                    <button onclick="openProductModal('{{ p['id'] }}', '{{ p['nome']|escape }}', '{{ p['descrizione']|escape }}', '{{ p['prezzo'] }}', '{{ p['quantita'] }}', '{{ img_path }}')" class="btn btn-edit">
+                    <button onclick='openProductModal(
+                                {{ p["id"]|tojson }},
+                                {{ p["nome"]|tojson }},
+                                {{ p["descrizione"]|tojson }},
+                                {{ p["prezzo"]|tojson }},
+                                {{ p["quantita"]|tojson }},
+                                {{ img_path|tojson }}
+                            )'
+                            class="btn btn-edit">
                         <i class="fa-solid fa-pen"></i> Modifica
                     </button>
                     <form action="{{ url_for('products.elimina_prodotto', id=p['id']) }}" method="POST" onsubmit="return confirm('Eliminare definitivamente questo prodotto?');" style="flex:1;">

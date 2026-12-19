@@ -1,8 +1,8 @@
 from io import BytesIO
-from flask import Blueprint, render_template, request, redirect, url_for, session, send_file, send_from_directory
 from database import get_db_connection
 from utils import salva_immagine, rimuovi_immagine
-from config import UPLOAD_FOLDER, WHATSAPP_NUMBER
+from config import UPLOAD_FOLDER
+from flask import Blueprint, render_template, request, redirect, url_for, session, send_file, send_from_directory, abort
 
 products_bp = Blueprint('products', __name__)
 
@@ -12,11 +12,16 @@ def index():
     prodotti = conn.execute('SELECT * FROM prodotti ORDER BY id DESC').fetchall()
     conn.close()
     return render_template(
-        'index.html',
-        prodotti=prodotti,
-        logged_in=session.get('logged_in', False),
-        whatsapp_number=WHATSAPP_NUMBER
-    )
+        'index.html', prodotti=prodotti)
+
+@products_bp.route('/prodotto/<int:id>')
+def visualizza_prodotto(id):
+    conn = get_db_connection()
+    prodotto = conn.execute('SELECT * FROM prodotti WHERE id = ?', (id,)).fetchone()
+    conn.close()
+    if prodotto is None :
+        abort(404)
+    return render_template('prodotto.html', p=prodotto)
 
 @products_bp.route('/immagini/<nome>')
 def immagine(nome):

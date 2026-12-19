@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<a href="{{ url_for('products.index') }}">&larr; Torna al catalogo</a>
+<h1>{{ p['nome'] }}</h1>
+{% if p['immagine'] %}
+<img src="{{ url_for('products.immagine', nome=p['immagine']) }}" alt="{{ p['nome'] }}" style="max-width: 100%;">
+{% endif %}
+<p>{{ p['descrizione'] }}</p>
+<p><strong>€{{ "%.2f"|format(p['prezzo']) }}</strong></p>
+{% endblock %}
